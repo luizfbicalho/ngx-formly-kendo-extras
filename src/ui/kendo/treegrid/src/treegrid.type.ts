@@ -20,6 +20,12 @@ export class KendoTreeGridComponent extends FieldArrayType {
   @ViewChild('grid')
   grid: GridComponent;
 
+  override defaultOptions = {
+    props: {
+      trackByIndex: true,
+    },
+  };
+
   isEditMode = false;
   originalDados: any[] = [];
   public editedItem: any;

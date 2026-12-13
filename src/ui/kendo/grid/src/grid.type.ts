@@ -18,6 +18,7 @@ export class KendoGridComponent extends FieldArrayType {
 
   override defaultOptions = {
     props: {
+      trackByIndex: true,
       textRemove: 'Remove',
       textCancel: 'Cancel',
       textAdd: 'Add',
