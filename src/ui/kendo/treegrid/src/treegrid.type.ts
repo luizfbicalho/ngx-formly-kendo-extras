@@ -13,11 +13,18 @@ import {
 @Component({
   selector: 'formly-field-kendo-treegrid',
   templateUrl: './treegrid.type.html',
+  standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KendoTreeGridComponent extends FieldArrayType {
   @ViewChild('grid')
   grid: GridComponent;
+
+  override defaultOptions = {
+    props: {
+      trackByIndex: true,
+    },
+  };
 
   isEditMode = false;
   originalDados: any[] = [];

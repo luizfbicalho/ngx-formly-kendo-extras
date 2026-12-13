@@ -3,12 +3,20 @@
   "version": "0.0.0-FORMLY-VERSION",
   "license": "MIT",
   "dependencies": {
-    "tslib": "^2.0.0"
+    "tslib": "^2.9.1"
   },
   "peerDependencies": {
-    "@ngx-formly/core": ">=6.2.0",
-    "@progress/kendo-angular-label": ">=4.0.0",
-    "@progress/kendo-angular-dropdowns": ">=7.0.2",
-    "@progress/kendo-angular-inputs": ">=9.0.3"
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@ngx-formly/core": "^11.4.1",
+    "@ngx-formly/kendo": "^11.4.1",
+    "@progress/kendo-angular-dropdowns": "^27.0.0",
+    "@progress/kendo-angular-editor": "^27.0.0",
+    "@progress/kendo-angular-grid": "^27.0.0",
+    "@progress/kendo-angular-inputs": "^27.0.0",
+    "@progress/kendo-angular-label": "^27.0.0",
+    "@progress/kendo-angular-treelist": "^27.0.0",
+    "rxjs": "^7.8.0"
   }
 }

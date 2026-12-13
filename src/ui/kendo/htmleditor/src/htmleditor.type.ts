@@ -3,6 +3,7 @@ import { FieldType, FieldTypeConfig } from '@ngx-formly/core';
 
 @Component({
   selector: 'formly-field-kendo-htmleditor',
+  standalone: false,
   template: ` <kendo-editor [formControl]="formControl" [formlyAttributes]="field"></kendo-editor> `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

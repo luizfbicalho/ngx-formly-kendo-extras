@@ -4,6 +4,7 @@ import { FormlyFieldConfig } from '@ngx-formly/core';
 @Pipe({
   name: 'gridDisplay',
   pure: false,
+  standalone: false,
 })
 export class GridDisplayPipe implements PipeTransform {
   transform(value: any, field: FormlyFieldConfig): string {

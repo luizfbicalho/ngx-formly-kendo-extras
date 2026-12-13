@@ -9,6 +9,7 @@ import { isFunction } from './form.array.util';
 @Component({
   selector: 'formly-field-kendo-grid',
   templateUrl: './grid.type.html',
+  standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KendoGridComponent extends FieldArrayType {
@@ -17,6 +18,7 @@ export class KendoGridComponent extends FieldArrayType {
 
   override defaultOptions = {
     props: {
+      trackByIndex: true,
       textRemove: 'Remove',
       textCancel: 'Cancel',
       textAdd: 'Add',
@@ -63,6 +65,11 @@ export class KendoGridComponent extends FieldArrayType {
   }
   override add(i?: number, initialModel?: any, { markAsDirty } = { markAsDirty: true }) {
     super.add(i, initialModel, { markAsDirty });
+    this.editAllRows();
+  }
+
+  override remove(i: number, { markAsDirty } = { markAsDirty: true }) {
+    super.remove(i, { markAsDirty });
     this.editAllRows();
   }
 
