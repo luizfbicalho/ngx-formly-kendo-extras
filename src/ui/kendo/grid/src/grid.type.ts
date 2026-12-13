@@ -68,6 +68,11 @@ export class KendoGridComponent extends FieldArrayType {
     this.editAllRows();
   }
 
+  override remove(i: number, { markAsDirty } = { markAsDirty: true }) {
+    super.remove(i, { markAsDirty });
+    this.editAllRows();
+  }
+
   onSave() {
     // mark all fields as touched to highlight any invalid fields
     this.formControl.markAllAsTouched();
