@@ -9,6 +9,7 @@ import { isFunction } from './form.array.util';
 @Component({
   selector: 'formly-field-kendo-grid',
   templateUrl: './grid.type.html',
+  standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KendoGridComponent extends FieldArrayType {

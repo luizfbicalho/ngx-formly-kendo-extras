@@ -3,6 +3,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 @Pipe({
   name: 'gridKey',
   pure: false,
+  standalone: false,
 })
 export class GridKeyPipe implements PipeTransform {
   transform(value: string | number | (string | number)[]): string {

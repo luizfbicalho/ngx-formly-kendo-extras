@@ -3,6 +3,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 @Pipe({
   name: 'treegridKey',
   pure: false,
+  standalone: false,
 })
 export class TreeGridKeyPipe implements PipeTransform {
   transform(value: string | number | (string | number)[]): string {

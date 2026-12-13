@@ -2,7 +2,6 @@ import { Component, ChangeDetectionStrategy, Type } from '@angular/core';
 import { FieldTypeConfig, FormlyFieldConfig } from '@ngx-formly/core';
 import { FieldType, FormlyFieldProps } from '@ngx-formly/kendo/form-field';
 import { FormlyFieldSelectProps } from '@ngx-formly/core/select';
-import { FormlySelectOption } from './select-options.pipe';
 
 interface MultiSelectProps extends FormlyFieldProps, FormlyFieldSelectProps {
   primitive?: boolean;
@@ -10,7 +9,6 @@ interface MultiSelectProps extends FormlyFieldProps, FormlyFieldSelectProps {
   minFilter: number;
   filterOperator: string;
   filter: (field: string, operator: string, value: any) => void;
-  mapProp?: (option: any) => FormlySelectOption | any;
 }
 
 export interface FormlySelectFieldConfig extends FormlyFieldConfig<MultiSelectProps> {
@@ -19,11 +17,12 @@ export interface FormlySelectFieldConfig extends FormlyFieldConfig<MultiSelectPr
 
 @Component({
   selector: 'formly-field-kendo-multiselect',
+  standalone: false,
   template: `
     <kendo-multiselect
       [formControl]="formControl"
       [formlyAttributes]="field"
-      [data]="props.options | formlySelectOptionsExtra : field | async"
+      [data]="props.options | formlySelectOptions : field | async"
       [textField]="props.mapProp ? props.labelProp.toString() : 'label'"
       [valueField]="props.mapProp ? props.valueProp.toString() : 'value'"
       [valuePrimitive]="props.primitive ?? true"

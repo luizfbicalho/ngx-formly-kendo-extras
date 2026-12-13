@@ -5,6 +5,7 @@ import { isFormlyFieldConfig } from './form.array.util';
 @Pipe({
   name: 'gridFieldGroup',
   pure: false,
+  standalone: false,
 })
 export class GridFieldGroupPipe implements PipeTransform {
   transform(value: FormlyFieldConfig): FormlyFieldConfig[] | undefined {
