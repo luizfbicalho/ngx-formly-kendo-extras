@@ -25,7 +25,7 @@
     "form library"
   ],
   "license": "MIT",
-  "description": "Formly is a dynamic (JSON powered) form library for Angular that bring unmatched maintainability to your application's forms.",
+  "description": "Additional Formly field types for Kendo UI for Angular: grid, treegrid, combobox, multiselect and htmleditor.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/luizfbicalho/ngx-formly-kendo-extras.git"

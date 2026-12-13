@@ -1,5 +1,23 @@
 # ngx-formly-kendo-extras
-Additional components to @ngx-formly/kendo 
 
+Additional Formly field types for Kendo UI for Angular.
 
-This repository adds Grid, TreeGrid, HtmlEditor, Combobox with filter, Multi Select
+## Compatibility
+
+| Package | Version |
+| --- | --- |
+| `@luizfbicalho/ngx-formly-kendo-extras` | `11.4.1` |
+| `@ngx-formly/core` / `@ngx-formly/kendo` | `^11.4.1` |
+| `@angular/core` | `^22.0.0` |
+| `@progress/kendo-angular-*` | `^27.0.0` |
+
+## Included types
+
+- `grid` — editable array-of-objects Kendo Grid
+- `treegrid` — inline-editable Kendo TreeList
+- `combobox` — filterable combo box
+- `multiselect` — filterable multi-select
+- `htmleditor` — Kendo Editor
+
+Import `FormlyKendoExtrasModule` from the package root, or an individual
+secondary entry point such as `@luizfbicalho/ngx-formly-kendo-extras/grid`.
