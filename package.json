@@ -1,6 +1,6 @@
 {
   "name": "@luizfbicalho/ngx-formly-kendo-extras",
-  "version": "7.0.1",
+  "version": "11.4.1",
   "scripts": {
     "lint": "eslint \"src/**/*.ts\" \"src/**/*.html\"",
     "lint:fix": "eslint \"src/**/*.ts\" \"src/**/*.html\" --fix",
