@@ -1,8 +1,8 @@
-import 'jest-preset-angular/setup-jest';
+import '@angular/localize/init';
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
 import 'jest-extended';
 
-// https://github.com/thymikee/jest-preset-angular/issues/347
-import '@angular/localize/init';
+setupZonelessTestEnv();
 
 // https://github.com/jsdom/jsdom/issues/1695#issuecomment-449931788
 Element.prototype.scrollIntoView = jest.fn();
