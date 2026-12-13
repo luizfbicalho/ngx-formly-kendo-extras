@@ -8,18 +8,12 @@ const distDir = 'dist/@luizfbicalho';
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 
-PACKAGES.map((name) => {
+for (const name of PACKAGES) {
   // build package
-  exec(
-    name === 'schematics'
-      ? `ts-node --dir build schematics.ts`
-      : `ng build --configuration production @luizfbicalho/${name}`,
-  );
+  exec(`ng build --configuration production @luizfbicalho/${name}`);
 
   const pkgDir = `${distDir}/${name}`;
-  fs.copyFile('README.md', `${pkgDir}/README.md`, (err) => {
-    if (err) throw err;
-  });
+  fs.copyFileSync('README.md', `${pkgDir}/README.md`);
 
   // update `FORMLY-VERSION` in package.json for all sub-packages
   const pkgPath = `${pkgDir}/package.json`;
@@ -37,4 +31,4 @@ PACKAGES.map((name) => {
   //}
 
   fs.writeFileSync(pkgPath, JSON.stringify(pkgJson, null, 2));
-});
+}

@@ -7,8 +7,11 @@
     "inlineSources": true,
     "types": [],
     "paths": {
-      "@ngx-formly/core": ["dist/@ngx-formly/core"],
-      "@ngx-formly/core/*": ["dist/@ngx-formly/core/*"]
+      "@luizfbicalho/ngx-formly-kendo-extras/grid": ["./grid/src/public_api.ts"],
+      "@luizfbicalho/ngx-formly-kendo-extras/treegrid": ["./treegrid/src/public_api.ts"],
+      "@luizfbicalho/ngx-formly-kendo-extras/combobox": ["./combobox/src/public_api.ts"],
+      "@luizfbicalho/ngx-formly-kendo-extras/htmleditor": ["./htmleditor/src/public_api.ts"],
+      "@luizfbicalho/ngx-formly-kendo-extras/multiselect": ["./multiselect/src/public_api.ts"]
     }
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"]
