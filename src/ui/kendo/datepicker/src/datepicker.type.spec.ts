@@ -1,9 +1,16 @@
+import { ChangeDetectorRef, Injector, runInInjectionContext } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { FormlyFieldDatePicker } from './datepicker.type';
 import { FormlyDatePickerProps } from './datepicker.props';
 
+function createComponent(cdr = { markForCheck: jest.fn() }) {
+  const injector = Injector.create({ providers: [{ provide: ChangeDetectorRef, useValue: cdr }] });
+
+  return { component: runInInjectionContext(injector, () => new FormlyFieldDatePicker()), cdr };
+}
+
 function setup(props: Partial<FormlyDatePickerProps> = {}, model: any = null, root?: FormGroup) {
-  const component = new FormlyFieldDatePicker();
+  const { component, cdr } = createComponent();
   const form = root ?? new FormGroup({});
   const formControl = new FormControl(model);
   if (!root) {
@@ -17,12 +24,12 @@ function setup(props: Partial<FormlyDatePickerProps> = {}, model: any = null, ro
     options: {},
   } as any;
 
-  return { component, formControl, form };
+  return { component, formControl, form, cdr };
 }
 
 describe('FormlyFieldDatePicker', () => {
   it('defaults to the dd/MM/yyyy format', () => {
-    expect(new FormlyFieldDatePicker().defaultOptions.props.format).toBe('dd/MM/yyyy');
+    expect(createComponent().component.defaultOptions.props.format).toBe('dd/MM/yyyy');
   });
 
   it('writes a local Date unchanged without timezone', () => {
@@ -69,7 +76,7 @@ describe('FormlyFieldDatePicker', () => {
     const rootForm = new FormGroup({ order: new FormGroup({ createdAt: new FormControl(new Date(2026, 11, 1)) }) });
     const rootField: any = { form: rootForm };
     const groupField: any = { parent: rootField, formControl: rootForm.get('order') };
-    const component = new FormlyFieldDatePicker();
+    const { component } = createComponent();
     component.field = {
       key: 'delivery',
       parent: groupField,
@@ -137,5 +144,69 @@ describe('FormlyFieldDatePicker', () => {
   it('throws for an invalid timezone', () => {
     const { component } = setup({ timezone: 'Mars/Olympus' });
     expect(() => component.ngOnInit()).toThrow(/Invalid timezone/);
+  });
+
+  it('uses the earlier of static max and referenced max', () => {
+    const form = new FormGroup({ end: new FormControl(new Date(2026, 11, 18)) });
+    const { component } = setup({ maxDateField: 'end', maxDate: new Date(2026, 11, 20) }, null, form);
+    component.ngOnInit();
+    expect(component.maxView).toEqual(new Date(2026, 11, 18));
+  });
+
+  it('applies a static max', () => {
+    const { component } = setup({ maxDate: new Date(2026, 11, 20) });
+    component.ngOnInit();
+    expect(component.maxView).toEqual(new Date(2026, 11, 20));
+  });
+
+  it('writes null when the picker is cleared', () => {
+    const { component, formControl } = setup();
+    component.ngOnInit();
+    component.viewControl.setValue(new Date(2026, 11, 14));
+    component.viewControl.setValue(null);
+    expect(formControl.value).toBeNull();
+  });
+
+  it('renders null for an invalid initial model', () => {
+    const { component } = setup({}, 'not-a-date');
+    component.ngOnInit();
+    expect(component.viewControl.value).toBeNull();
+  });
+
+  it('marks both controls touched on blur', () => {
+    const { component, formControl } = setup();
+    component.ngOnInit();
+    component.onBlur();
+    expect(formControl.touched).toBe(true);
+    expect(component.viewControl.touched).toBe(true);
+  });
+
+  it('marks the component for check when bounds change', () => {
+    const cdr = { markForCheck: jest.fn() };
+    const form = new FormGroup({ start: new FormControl(new Date(2026, 11, 10)) });
+    const { component } = createComponent(cdr);
+    component.field = {
+      key: 'value',
+      formControl: new FormControl(null),
+      props: { format: 'dd/MM/yyyy', minDateField: 'start' },
+      form,
+      options: {},
+    } as any;
+    component.ngOnInit();
+    cdr.markForCheck.mockClear();
+    form.get('start').setValue(new Date(2026, 11, 12));
+    expect(cdr.markForCheck).toHaveBeenCalled();
+  });
+
+  it('keeps Kendo bindings consistent when min is after max', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { component } = setup({ minDate: new Date(2026, 11, 20), maxDate: new Date(2026, 11, 10) });
+    component.ngOnInit();
+    expect(component.minView).toEqual(new Date(2026, 11, 20));
+    expect(component.maxView).toEqual(new Date(2026, 11, 10));
+    expect(component.kendoMin).toEqual(new Date(2026, 11, 20));
+    expect(component.kendoMax).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

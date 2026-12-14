@@ -477,7 +477,8 @@ function toViewDate(instant: Date, timeZone: string): Date;
 `datepicker` com timezone:
 
 - **View → model:** parede do relógio `Y/M/D 00:00:00.000` no fuso → ISO UTC.
-- **Model → view:** instante → data no fuso → `new Date(Y, M−1, D)` local.
+- **Model → view (instante):** instante → data no fuso → `new Date(Y, M−1, D)` local.
+- **Model → view (string `'yyyy-MM-dd'`):** interpretada como meia-noite **no fuso configurado** e devolvida diretamente como parede do relógio, sem passar por `toViewDate` (já está no espaço de exibição).
 - Sem timezone: o Kendo já devolve meia-noite local; nenhuma conversão.
 
 ### 8.3 DST
@@ -522,7 +523,7 @@ try {
 - `FormlyFormOptions` 11.4.1 **não** expõe `form` (apenas `parentForm`), e `field.form` de um campo aninhado é o grupo pai mais próximo, não o raiz. Por isso o caminho é resolvido a partir do topo.
 - Caminhos com pontos aceitam índices numéricos de `FormArray` (`'items.0.startDate'`), porque `AbstractControl.get` percorre `controls['0']`.
 - Se o controle não existir, emitir `console.warn` em `isDevMode()` e tratar o limite como ausente.
-- O valor lido passa por `coerceToDate` e depois por `toViewDate` (se houver timezone) e por `normalizeDateOnly` (se for `datepicker`).
+- String `'yyyy-MM-dd'` é interpretada como meia-noite **no fuso configurado** e devolvida diretamente como parede do relógio (mesma regra do model inicial, §7.3); os demais valores passam por `coerceToDate`, `toViewDate` (se houver timezone) e `normalizeDateOnly` (se for `datepicker`).
 
 ### 9.2 Reatividade
 
@@ -545,7 +546,7 @@ control.valueChanges
 - Se o valor referenciado for `null`/inválido, o limite correspondente é `null` (sem restrição).
 - **Precedência do mínimo:** o **maior** entre `props.minDate` e o valor de `minDateField`.
 - **Precedência do máximo:** o **menor** entre `props.maxDate` e o valor de `maxDateField`.
-- Se `effectiveMin > effectiveMax`, emitir `console.warn` em `isDevMode()` e manter os dois valores como estão (o consumidor configurou errado).
+- Se `effectiveMin > effectiveMax`, emitir `console.warn` em `isDevMode()` e manter os dois valores **para validação**. Como o Kendo 27 lança em dev ao receber `min > max`, os bindings do picker usam `kendoMin = effectiveMin` e `kendoMax = null` nesse caso; o valor continua inválido pelo validador de intervalo.
 
 ### 9.4 Espaço de comparação
 
@@ -610,8 +611,8 @@ Validadores adicionados pelo componente ao `formControl`:
   [focusableId]="id"
   [id]="id + '-container'"
   [format]="props.format"
-  [min]="minView"
-  [max]="maxView"
+  [min]="kendoMin"
+  [max]="kendoMax"
   [clearButton]="props.clearButton"
   [placeholder]="props.placeholder"
   [size]="props.size"
@@ -630,6 +631,7 @@ Validadores adicionados pelo componente ao `formControl`:
 - `[focusableId]="id"` + `[id]="id + '-container'"` seguem o padrão do `@ngx-formly/kendo` para o label `for` do wrapper apontar para o input interno, sem duplicar o `id`.
 - `[formlyAttributes]="field"` mantém `name`, `tabindex`, `attributes` e eventos no host.
 - Não usar `[disabled]`: o estado vem do `viewControl`, espelhado de `formControl`.
+- `kendoMin`/`kendoMax` são os limites sanitizados para o Kendo: iguais a `minView`/`maxView`, exceto quando `minView > maxView`, caso em que `kendoMax` é `null` para evitar o throw do Kendo em dev (§9.3).
 
 ### 11.2 Ciclo de vida e sincronização
 
@@ -650,13 +652,15 @@ Guardas:
 - Um booleano `syncing` evita o loop entre os dois controles (as chamadas são síncronas).
 - `toModel` / `toView` são idempotentes para o tipo do respectivo controle.
 - `ngDoCheck`: recomputar limites se `props.minDate`, `props.maxDate` ou `props.required` mudarem; atualizar validadores do `viewControl` se `required` mudar.
+- Após recalcular os limites, chamar `ChangeDetectorRef.markForCheck()`: o componente é `OnPush` e as mudanças vêm de uma assinatura de `valueChanges`, fora do template.
 - `ngOnDestroy`: desinscrever, remover validadores.
 
 ### 11.3 Acessibilidade
 
 - Label: o wrapper `form-field` usa `<label [for]="id">`; o `[focusableId]="id"` faz o input interno do Kendo receber esse id.
 - `aria-required`: o Kendo calcula a partir do controle interno; por isso `Validators.required` é espelhado no `viewControl`.
-- `aria-invalid`: o Kendo calcula do `viewControl`; o validador de intervalo espelhado garante o estado.
+- `aria-invalid`: o Kendo calcula do `viewControl` (inválido **e** touched/dirty). O validador de intervalo espelhado garante a invalidade, e `onBlur` marca tanto `formControl` quanto `viewControl` como touched.
+- `onBlur`: `formControl.markAsTouched()` **e** `viewControl.markAsTouched()`.
 - Mensagem de erro: o wrapper usa `formly-validation-message` sobre o `formControl` do Formly.
 - `props.attributes` e `tabindex` vão para o host via `formlyAttributes`.
 

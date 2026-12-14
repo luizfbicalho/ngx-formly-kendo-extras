@@ -78,6 +78,25 @@ describe('date-input.util', () => {
     expect([view.getFullYear(), view.getMonth() + 1, view.getDate(), view.getHours()]).toEqual([2026, 12, 14, 0]);
   });
 
+  it('treats date-only strings as midnight in the configured zone', () => {
+    const dateOnly = toDisplayDate('2026-12-14', 'America/New_York', true);
+    expect([dateOnly.getFullYear(), dateOnly.getMonth() + 1, dateOnly.getDate(), dateOnly.getHours()]).toEqual([
+      2026, 12, 14, 0,
+    ]);
+
+    const dateTime = toDisplayDate('2026-12-14', 'Asia/Tokyo', false);
+    expect([dateTime.getFullYear(), dateTime.getMonth() + 1, dateTime.getDate(), dateTime.getHours()]).toEqual([
+      2026, 12, 14, 0,
+    ]);
+  });
+
+  it('coerces epoch, ISO and London offsets', () => {
+    expect(coerceToDate(0).getTime()).toBe(0);
+    expect(coerceToDate('2026-12-14T17:30:00.000Z').toISOString()).toBe('2026-12-14T17:30:00.000Z');
+    expect(getZoneOffsetMinutes('Europe/London', new Date('2026-01-15T12:00:00Z'))).toBe(0);
+    expect(getZoneOffsetMinutes('Europe/London', new Date('2026-07-15T12:00:00Z'))).toBe(60);
+  });
+
   it('rejects an invalid IANA zone', () => {
     expect(() => assertValidTimeZone('Mars/Olympus')).toThrow(/Invalid timezone/);
   });

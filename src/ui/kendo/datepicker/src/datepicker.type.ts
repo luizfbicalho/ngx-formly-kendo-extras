@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DoCheck, isDevMode, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DoCheck,
+  inject,
+  isDevMode,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { FieldTypeConfig } from '@ngx-formly/core';
 import { FieldType } from '@ngx-formly/kendo/form-field';
@@ -18,8 +27,8 @@ import type { FormlyDatePickerProps } from './datepicker.props';
       [focusableId]="id"
       [id]="id + '-container'"
       [format]="props.format"
-      [min]="minView"
-      [max]="maxView"
+      [min]="kendoMin"
+      [max]="kendoMax"
       [clearButton]="props.clearButton"
       [placeholder]="props.placeholder"
       [size]="props.size"
@@ -52,6 +61,8 @@ export class FormlyFieldDatePicker
   readonly viewControl = new FormControl<Date | null>(null);
   minView: Date | null = null;
   maxView: Date | null = null;
+  kendoMin: Date | null = null;
+  kendoMax: Date | null = null;
 
   private readonly subscriptions = new Subscription();
   private readonly minRangeValidator: ValidatorFn = (control) => {
@@ -93,6 +104,8 @@ export class FormlyFieldDatePicker
   private lastRequired: boolean | undefined;
   private lastMinDate: Date | null | undefined;
   private lastMaxDate: Date | null | undefined;
+
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     if (this.props.timezone) {
@@ -143,6 +156,7 @@ export class FormlyFieldDatePicker
 
   onBlur(): void {
     this.formControl.markAsTouched();
+    this.viewControl.markAsTouched();
   }
 
   private toView(value: unknown): Date | null {
@@ -269,12 +283,17 @@ export class FormlyFieldDatePicker
     this.minView = laterDate(staticMin, this.referencedMin);
     this.maxView = earlierDate(staticMax, this.referencedMax);
 
-    if (this.minView && this.maxView && this.minView.getTime() > this.maxView.getTime() && isDevMode()) {
+    const contradictory = !!this.minView && !!this.maxView && this.minView.getTime() > this.maxView.getTime();
+    this.kendoMin = this.minView;
+    this.kendoMax = contradictory ? null : this.maxView;
+
+    if (contradictory && isDevMode()) {
       console.warn(`[ngx-formly-kendo-extras] minDate is after maxDate on field "${this.field.key}".`);
     }
 
     this.formControl.updateValueAndValidity();
     this.viewControl.updateValueAndValidity({ emitEvent: false });
+    this.cdr?.markForCheck();
   }
 }
 

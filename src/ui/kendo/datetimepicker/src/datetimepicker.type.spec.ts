@@ -1,9 +1,16 @@
+import { ChangeDetectorRef, Injector, runInInjectionContext } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { FormlyFieldDateTimePicker } from './datetimepicker.type';
 import { FormlyDateTimePickerProps } from './datetimepicker.props';
 
+function createComponent(cdr = { markForCheck: jest.fn() }) {
+  const injector = Injector.create({ providers: [{ provide: ChangeDetectorRef, useValue: cdr }] });
+
+  return { component: runInInjectionContext(injector, () => new FormlyFieldDateTimePicker()), cdr };
+}
+
 function setup(props: Partial<FormlyDateTimePickerProps> = {}, model: any = null, root?: FormGroup) {
-  const component = new FormlyFieldDateTimePicker();
+  const { component, cdr } = createComponent();
   const form = root ?? new FormGroup({});
   const formControl = new FormControl(model);
   if (!root) {
@@ -17,12 +24,12 @@ function setup(props: Partial<FormlyDateTimePickerProps> = {}, model: any = null
     options: {},
   } as any;
 
-  return { component, formControl, form };
+  return { component, formControl, form, cdr };
 }
 
 describe('FormlyFieldDateTimePicker', () => {
   it('defaults to the dd/MM/yyyy HH:mm format', () => {
-    expect(new FormlyFieldDateTimePicker().defaultOptions.props.format).toBe('dd/MM/yyyy HH:mm');
+    expect(createComponent().component.defaultOptions.props.format).toBe('dd/MM/yyyy HH:mm');
   });
 
   it('writes the full instant with timezone', () => {
@@ -122,7 +129,7 @@ describe('FormlyFieldDateTimePicker', () => {
     });
     const rootField: any = { form: rootForm };
     const groupField: any = { parent: rootField, formControl: rootForm.get('order') };
-    const component = new FormlyFieldDateTimePicker();
+    const { component } = createComponent();
     component.field = {
       key: 'delivery',
       parent: groupField,
@@ -141,5 +148,72 @@ describe('FormlyFieldDateTimePicker', () => {
     const { component } = setup({ minDateField: 'items.0.start' }, null, form);
     component.ngOnInit();
     expect(component.minView).toEqual(new Date(2026, 11, 5));
+  });
+
+  it('uses the earlier of static max and referenced max', () => {
+    const form = new FormGroup({ end: new FormControl('2026-12-18T12:00:00.000Z') });
+    const { component } = setup({ maxDateField: 'end', maxDate: new Date('2026-12-20T12:00:00.000Z') }, null, form);
+    component.ngOnInit();
+    expect(component.maxView).toEqual(new Date('2026-12-18T12:00:00.000Z'));
+  });
+
+  it('writes null when the picker is cleared', () => {
+    const { component, formControl } = setup();
+    component.ngOnInit();
+    component.viewControl.setValue(new Date(2026, 11, 14, 14, 30));
+    component.viewControl.setValue(null);
+    expect(formControl.value).toBeNull();
+  });
+
+  it('renders null for an invalid initial model', () => {
+    const { component } = setup({}, 'not-a-date');
+    component.ngOnInit();
+    expect(component.viewControl.value).toBeNull();
+  });
+
+  it('marks both controls touched on blur', () => {
+    const { component, formControl } = setup();
+    component.ngOnInit();
+    component.onBlur();
+    expect(formControl.touched).toBe(true);
+    expect(component.viewControl.touched).toBe(true);
+  });
+
+  it('marks the component for check when bounds change', () => {
+    const cdr = { markForCheck: jest.fn() };
+    const form = new FormGroup({ start: new FormControl('2026-12-14T12:00:00.000Z') });
+    const { component } = createComponent(cdr);
+    component.field = {
+      key: 'value',
+      formControl: new FormControl(null),
+      props: { format: 'dd/MM/yyyy HH:mm', minDateField: 'start' },
+      form,
+      options: {},
+    } as any;
+    component.ngOnInit();
+    cdr.markForCheck.mockClear();
+    form.get('start').setValue('2026-12-14T13:00:00.000Z');
+    expect(cdr.markForCheck).toHaveBeenCalled();
+  });
+
+  it('keeps Kendo bindings consistent when min is after max', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { component } = setup({
+      minDate: new Date('2026-12-20T12:00:00.000Z'),
+      maxDate: new Date('2026-12-10T12:00:00.000Z'),
+    });
+    component.ngOnInit();
+    expect(component.minView).toEqual(new Date('2026-12-20T12:00:00.000Z'));
+    expect(component.maxView).toEqual(new Date('2026-12-10T12:00:00.000Z'));
+    expect(component.kendoMin).toEqual(new Date('2026-12-20T12:00:00.000Z'));
+    expect(component.kendoMax).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('accepts a string static bound', () => {
+    const { component } = setup({ maxDate: '2026-12-20T23:59:00.000Z' as any });
+    expect(() => component.ngOnInit()).not.toThrow();
+    expect(component.maxView).toBeInstanceOf(Date);
   });
 });

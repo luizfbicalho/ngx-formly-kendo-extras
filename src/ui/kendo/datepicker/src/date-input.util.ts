@@ -127,6 +127,13 @@ export function normalizeDateOnly(date: Date): Date {
 }
 
 export function toDisplayDate(value: unknown, timeZone: string | undefined, dateOnly: boolean): Date | null {
+  if (typeof value === 'string') {
+    const dateOnlyMatch = DATE_ONLY_PATTERN.exec(value);
+    if (dateOnlyMatch) {
+      return new Date(Number(dateOnlyMatch[1]), Number(dateOnlyMatch[2]) - 1, Number(dateOnlyMatch[3]));
+    }
+  }
+
   const date = coerceToDate(value);
   if (!date) {
     return null;
