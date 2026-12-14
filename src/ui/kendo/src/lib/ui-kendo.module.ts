@@ -5,6 +5,7 @@ import { FormlyTreeGridModule } from '@luizfbicalho/ngx-formly-kendo-extras/tree
 import { FormlyComboBoxModule } from '@luizfbicalho/ngx-formly-kendo-extras/combobox';
 import { FormlyHtmlEditorModule } from '@luizfbicalho/ngx-formly-kendo-extras/htmleditor';
 import { FormlyMultiSelectModule } from '@luizfbicalho/ngx-formly-kendo-extras/multiselect';
+import { FormlyDatePickerModule } from '@luizfbicalho/ngx-formly-kendo-extras/datepicker';
 
 @NgModule({
   imports: [
@@ -13,6 +14,7 @@ import { FormlyMultiSelectModule } from '@luizfbicalho/ngx-formly-kendo-extras/m
     FormlyComboBoxModule,
     FormlyHtmlEditorModule,
     FormlyMultiSelectModule,
+    FormlyDatePickerModule,
   ],
 })
 export class FormlyKendoExtrasModule {}
