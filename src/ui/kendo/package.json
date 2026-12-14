@@ -11,6 +11,7 @@
     "@angular/forms": "^22.0.0",
     "@ngx-formly/core": "^11.4.1",
     "@ngx-formly/kendo": "^11.4.1",
+    "@progress/kendo-angular-dateinputs": "^27.0.0",
     "@progress/kendo-angular-dropdowns": "^27.0.0",
     "@progress/kendo-angular-editor": "^27.0.0",
     "@progress/kendo-angular-grid": "^27.0.0",
