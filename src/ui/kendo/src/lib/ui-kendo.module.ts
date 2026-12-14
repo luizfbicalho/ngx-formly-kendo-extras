@@ -6,6 +6,7 @@ import { FormlyComboBoxModule } from '@luizfbicalho/ngx-formly-kendo-extras/comb
 import { FormlyHtmlEditorModule } from '@luizfbicalho/ngx-formly-kendo-extras/htmleditor';
 import { FormlyMultiSelectModule } from '@luizfbicalho/ngx-formly-kendo-extras/multiselect';
 import { FormlyDatePickerModule } from '@luizfbicalho/ngx-formly-kendo-extras/datepicker';
+import { FormlyDateTimePickerModule } from '@luizfbicalho/ngx-formly-kendo-extras/datetimepicker';
 
 @NgModule({
   imports: [
@@ -15,6 +16,7 @@ import { FormlyDatePickerModule } from '@luizfbicalho/ngx-formly-kendo-extras/da
     FormlyHtmlEditorModule,
     FormlyMultiSelectModule,
     FormlyDatePickerModule,
+    FormlyDateTimePickerModule,
   ],
 })
 export class FormlyKendoExtrasModule {}

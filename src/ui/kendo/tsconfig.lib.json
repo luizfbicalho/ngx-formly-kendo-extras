@@ -12,7 +12,8 @@
       "@luizfbicalho/ngx-formly-kendo-extras/combobox": ["./combobox/src/public_api.ts"],
       "@luizfbicalho/ngx-formly-kendo-extras/htmleditor": ["./htmleditor/src/public_api.ts"],
       "@luizfbicalho/ngx-formly-kendo-extras/multiselect": ["./multiselect/src/public_api.ts"],
-      "@luizfbicalho/ngx-formly-kendo-extras/datepicker": ["./datepicker/src/public_api.ts"]
+      "@luizfbicalho/ngx-formly-kendo-extras/datepicker": ["./datepicker/src/public_api.ts"],
+      "@luizfbicalho/ngx-formly-kendo-extras/datetimepicker": ["./datetimepicker/src/public_api.ts"]
     }
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"]
