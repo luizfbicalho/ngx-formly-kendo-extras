@@ -1,5 +1,9 @@
 # Changelog
 
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+### 11.4.2 (2026-12-14)
+
 ## 11.4.1
 
 - Upgrade `@ngx-formly/core` and `@ngx-formly/kendo` to 11.4.1.
