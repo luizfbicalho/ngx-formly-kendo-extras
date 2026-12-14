@@ -502,7 +502,7 @@ try {
 ```
 
 - `timezone` ausente/`null` → modo sem timezone.
-- `timezone: ''` → inválido, lança erro (falha rápida; data errada silenciosa é pior).
+- `timezone: ''` → inválido, lança erro (falha rápida; data errada silenciosa é pior). A mensagem inclui a chave do campo (`on field "<key>"`).
 - `timezone` é lido uma vez no init; alterá-lo em runtime exige reconstruir o campo.
 
 ## 9. `min`/`max` vinculados a outro campo
@@ -653,6 +653,8 @@ Guardas:
 - `toModel` / `toView` são idempotentes para o tipo do respectivo controle.
 - `ngDoCheck`: recomputar limites se `props.minDate`, `props.maxDate` ou `props.required` mudarem; atualizar validadores do `viewControl` se `required` mudar.
 - Após recalcular os limites, chamar `ChangeDetectorRef.markForCheck()`: o componente é `OnPush` e as mudanças vêm de uma assinatura de `valueChanges`, fora do template.
+- `refreshViewValidators` usa `addValidators`/`removeValidators` sobre os validadores próprios, preservando os validadores que o Kendo registra no `viewControl`.
+- `recomputeBounds` chama `updateValueAndValidity({ emitEvent: false })` no `formControl`, para não reemitir `valueChanges` a cada mudança do campo referenciado.
 - `ngOnDestroy`: desinscrever, remover validadores.
 
 ### 11.3 Acessibilidade
@@ -714,6 +716,11 @@ Framework: Jest 30 + `jest-preset-angular` 17, ambiente zoneless. Seguir o estil
 15. Model inicial `Date` em modo timezone **não** é reescrito no `ngOnInit`; apenas a exibição muda.
 16. `minDateField`/`maxDateField` resolvem a partir do form raiz mesmo quando o campo está aninhado em um `fieldGroup` com chave (ex.: campo em `order.items.0`, referência a `order.createdAt`).
 17. `minDateField` aceita caminho com índice de `FormArray` (`'items.0.startDate'`).
+18. `timezone: ''` lança erro, e a mensagem inclui a chave do campo.
+19. Model inválido renderiza `null` e emite `console.warn` em dev.
+20. Validadores adicionados ao `viewControl` pelo Kendo sobrevivem a uma mudança de `required`.
+21. Mudança do campo referenciado não reemite `valueChanges` do `formControl`.
+22. `format`, `disabledDates`, `clearButton` e `steps` chegam ao componente Kendo (teste de template).
 
 ### 13.3 Registro
 

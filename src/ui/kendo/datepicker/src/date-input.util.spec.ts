@@ -97,7 +97,11 @@ describe('date-input.util', () => {
     expect(getZoneOffsetMinutes('Europe/London', new Date('2026-07-15T12:00:00Z'))).toBe(60);
   });
 
-  it('rejects an invalid IANA zone', () => {
-    expect(() => assertValidTimeZone('Mars/Olympus')).toThrow(/Invalid timezone/);
+  it('rejects an invalid IANA zone and includes the field key', () => {
+    expect(() => assertValidTimeZone('Mars/Olympus', 'startDate')).toThrow(/on field "startDate"/);
+  });
+
+  it('rejects an empty timezone instead of treating it as off', () => {
+    expect(() => toDisplayDate('2026-12-14', '', false)).toThrow();
   });
 });

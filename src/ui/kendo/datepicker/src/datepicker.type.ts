@@ -65,6 +65,7 @@ export class FormlyFieldDatePicker
   kendoMax: Date | null = null;
 
   private readonly subscriptions = new Subscription();
+  private viewValidators: ValidatorFn[] = [];
   private readonly minRangeValidator: ValidatorFn = (control) => {
     const view = this.toView(control.value);
     if (!view || !this.minView || view.getTime() >= this.minView.getTime()) {
@@ -108,11 +109,13 @@ export class FormlyFieldDatePicker
   private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    if (this.props.timezone) {
-      assertValidTimeZone(this.props.timezone);
+    if (this.props.timezone != null) {
+      assertValidTimeZone(this.props.timezone, this.field.key);
     }
 
-    this.viewControl.setValue(this.toView(this.formControl.value), { emitEvent: false });
+    const initialView = this.toView(this.formControl.value);
+    this.warnIfInvalid(this.formControl.value, initialView);
+    this.viewControl.setValue(initialView, { emitEvent: false });
     this.subscriptions.add(this.viewControl.valueChanges.subscribe((value) => this.writeModel(value)));
     this.subscriptions.add(this.formControl.valueChanges.subscribe((value) => this.writeView(value)));
 
@@ -145,6 +148,9 @@ export class FormlyFieldDatePicker
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
+    if (this.viewValidators.length) {
+      this.viewControl.removeValidators(this.viewValidators);
+    }
     if (this.addedMinValidator) {
       this.formControl.removeValidators(this.minRangeValidator);
     }
@@ -168,7 +174,7 @@ export class FormlyFieldDatePicker
       return null;
     }
 
-    if (!this.props.timezone) {
+    if (this.props.timezone == null) {
       return new Date(view.getTime());
     }
 
@@ -206,9 +212,17 @@ export class FormlyFieldDatePicker
       return;
     }
 
+    const view = this.toView(value);
+    this.warnIfInvalid(value, view);
     this.syncing = true;
-    this.viewControl.setValue(this.toView(value), { emitEvent: false });
+    this.viewControl.setValue(view, { emitEvent: false });
     this.syncing = false;
+  }
+
+  private warnIfInvalid(value: unknown, view: Date | null): void {
+    if (value != null && value !== '' && view == null && isDevMode()) {
+      console.warn(`[ngx-formly-kendo-extras] Invalid value for field "${this.field.key}": ${String(value)}`);
+    }
   }
 
   private resolveRootForm(): FormGroup | null {
@@ -261,11 +275,15 @@ export class FormlyFieldDatePicker
   }
 
   private refreshViewValidators(): void {
+    if (this.viewValidators.length) {
+      this.viewControl.removeValidators(this.viewValidators);
+    }
     const validators: ValidatorFn[] = [this.viewRangeValidator];
     if (this.props.required) {
       validators.unshift(Validators.required);
     }
-    this.viewControl.setValidators(validators);
+    this.viewValidators = validators;
+    this.viewControl.addValidators(validators);
     this.viewControl.updateValueAndValidity({ emitEvent: false });
   }
 
@@ -291,9 +309,9 @@ export class FormlyFieldDatePicker
       console.warn(`[ngx-formly-kendo-extras] minDate is after maxDate on field "${this.field.key}".`);
     }
 
-    this.formControl.updateValueAndValidity();
+    this.formControl.updateValueAndValidity({ emitEvent: false });
     this.viewControl.updateValueAndValidity({ emitEvent: false });
-    this.cdr?.markForCheck();
+    this.cdr.markForCheck();
   }
 }
 

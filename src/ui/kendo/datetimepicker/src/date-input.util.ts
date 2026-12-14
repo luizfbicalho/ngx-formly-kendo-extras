@@ -10,12 +10,13 @@ export interface DateInputParts {
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export function assertValidTimeZone(timeZone: string): void {
+export function assertValidTimeZone(timeZone: string, fieldKey?: string | number | (string | number)[]): void {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone });
   } catch {
+    const field = fieldKey != null ? ` on field "${fieldKey}"` : '';
     throw new Error(
-      `[ngx-formly-kendo-extras] Invalid timezone "${timeZone}". Use an IANA name, e.g. "America/Sao_Paulo".`,
+      `[ngx-formly-kendo-extras] Invalid timezone "${timeZone}"${field}. Use an IANA name, e.g. "America/Sao_Paulo".`,
     );
   }
 }
@@ -127,6 +128,10 @@ export function normalizeDateOnly(date: Date): Date {
 }
 
 export function toDisplayDate(value: unknown, timeZone: string | undefined, dateOnly: boolean): Date | null {
+  if (timeZone != null) {
+    assertValidTimeZone(timeZone);
+  }
+
   if (typeof value === 'string') {
     const dateOnlyMatch = DATE_ONLY_PATTERN.exec(value);
     if (dateOnlyMatch) {
@@ -139,7 +144,7 @@ export function toDisplayDate(value: unknown, timeZone: string | undefined, date
     return null;
   }
 
-  let view = timeZone ? toViewDate(date, timeZone) : new Date(date.getTime());
+  let view = timeZone != null ? toViewDate(date, timeZone) : new Date(date.getTime());
   if (dateOnly) {
     view = normalizeDateOnly(view);
   }

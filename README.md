@@ -92,3 +92,19 @@ fields: FormlyFieldConfig[] = [
 - `minDateField` / `maxDateField` accept a key or dot path in the root form
   (for example `order.createdAt` or `items.0.startDate`) and react to value
   changes of the referenced field.
+- A `'yyyy-MM-dd'` string is interpreted as midnight in the configured zone.
+
+### Limitations
+
+- With `timezone`, the wall clock is represented as a local `Date` for Kendo.
+  If the **browser's** zone has a DST gap at that exact wall clock, the display
+  can shift; this is inherent to Kendo's `Date`-based CVA.
+- A referenced field must exist when the field initializes. Fields created
+  later are not detected. Changing `timezone`, `minDateField` or `maxDateField`
+  at runtime requires rebuilding the field.
+- Static `minDate` / `maxDate` and `disabledDates` are interpreted in display
+  space (the zone wall clock when `timezone` is set).
+- If the effective minimum is after the effective maximum, the picker receives
+  only the minimum to avoid Kendo's dev-mode throw; the value is still marked
+  invalid by the range validators.
+- `props.focus` / `props.blur` may not fire for Kendo's inner input.

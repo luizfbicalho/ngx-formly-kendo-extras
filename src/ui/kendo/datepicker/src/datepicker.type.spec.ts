@@ -141,9 +141,45 @@ describe('FormlyFieldDatePicker', () => {
     expect(formControl.hasError('minDate')).toBe(false);
   });
 
-  it('throws for an invalid timezone', () => {
+  it('throws for an invalid timezone with the field key', () => {
     const { component } = setup({ timezone: 'Mars/Olympus' });
+    expect(() => component.ngOnInit()).toThrow(/on field "value"/);
+  });
+
+  it('throws for an empty timezone', () => {
+    const { component } = setup({ timezone: '' });
     expect(() => component.ngOnInit()).toThrow(/Invalid timezone/);
+  });
+
+  it('warns in dev when the model value is invalid', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { component } = setup({}, 'not-a-date');
+    component.ngOnInit();
+    expect(component.viewControl.value).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('keeps validators added by Kendo when required toggles', () => {
+    const { component } = setup({ required: false });
+    component.ngOnInit();
+    const external = jest.fn(() => null);
+    component.viewControl.addValidators(external);
+    (component.field.props as any).required = true;
+    component.ngDoCheck();
+    component.viewControl.setValue(new Date(2026, 11, 14));
+    expect(external).toHaveBeenCalled();
+  });
+
+  it('does not emit form value changes when bounds change', () => {
+    const form = new FormGroup({ start: new FormControl(new Date(2026, 11, 10)) });
+    const { component, formControl } = setup({ minDateField: 'start' }, new Date(2026, 11, 11), form);
+    component.ngOnInit();
+    const onChange = jest.fn();
+    const subscription = formControl.valueChanges.subscribe(onChange);
+    form.get('start').setValue(new Date(2026, 11, 12));
+    expect(onChange).not.toHaveBeenCalled();
+    subscription.unsubscribe();
   });
 
   it('uses the earlier of static max and referenced max', () => {
