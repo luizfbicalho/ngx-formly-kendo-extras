@@ -34,15 +34,11 @@ describe('date-input.util', () => {
   });
 
   it('converts a Tokyo wall clock to UTC', () => {
-    expect(wallClockToUtc(parts(2026, 12, 14, 14, 30), 'Asia/Tokyo').toISOString()).toBe(
-      '2026-12-14T05:30:00.000Z',
-    );
+    expect(wallClockToUtc(parts(2026, 12, 14, 14, 30), 'Asia/Tokyo').toISOString()).toBe('2026-12-14T05:30:00.000Z');
   });
 
   it('converts date-only midnight in São Paulo to UTC', () => {
-    expect(wallClockToUtc(parts(2026, 12, 14), 'America/Sao_Paulo').toISOString()).toBe(
-      '2026-12-14T03:00:00.000Z',
-    );
+    expect(wallClockToUtc(parts(2026, 12, 14), 'America/Sao_Paulo').toISOString()).toBe('2026-12-14T03:00:00.000Z');
   });
 
   it('renders a UTC instant as the zone wall clock', () => {

@@ -18,6 +18,77 @@ Additional Formly field types for Kendo UI for Angular.
 - `combobox` — filterable combo box
 - `multiselect` — filterable multi-select
 - `htmleditor` — Kendo Editor
+- `datepicker` — Kendo DatePicker
+- `datetimepicker` — Kendo DateTimePicker
 
 Import `FormlyKendoExtrasModule` from the package root, or an individual
 secondary entry point such as `@luizfbicalho/ngx-formly-kendo-extras/grid`.
+
+## Date and time fields
+
+Both date types wrap `@progress/kendo-angular-dateinputs`, which is a peer
+dependency of this package.
+
+```ts
+fields: FormlyFieldConfig[] = [
+  {
+    key: 'startDate',
+    type: 'datepicker',
+    props: {
+      label: 'Start date',
+      required: true,
+      maxDateField: 'endDate',
+    },
+  },
+  {
+    key: 'endDate',
+    type: 'datetimepicker',
+    props: {
+      label: 'End date/time',
+      format: 'dd/MM/yyyy HH:mm',
+      minDateField: 'startDate',
+      timezone: 'America/Sao_Paulo',
+    },
+  },
+];
+```
+
+```ts
+// Portuguese range message
+{
+  key: 'dueDate',
+  type: 'datepicker',
+  props: { label: 'Vencimento', minDateField: 'issueDate' },
+  validation: {
+    messages: {
+      minDate: (error: { min: Date }) => `O vencimento não pode ser anterior a ${error.min.toLocaleDateString('pt-BR')}.`,
+    },
+  },
+}
+```
+
+### Props
+
+| Prop | Type | Default | Applies to |
+| --- | --- | --- | --- |
+| `format` | `string` | `dd/MM/yyyy` / `dd/MM/yyyy HH:mm` | both |
+| `required` | `boolean` | `false` | both |
+| `minDate` / `maxDate` | `Date \| null` | — | both |
+| `minDateField` / `maxDateField` | `string` | — | both |
+| `timezone` | IANA name, e.g. `America/Sao_Paulo` | — (off) | both |
+| `clearButton` | `boolean` | `false` | both |
+| `disabledDates` | predicate / `Date[]` / weekday `0..6`[] | — | both |
+| `size` | `'small' \| 'medium' \| 'large'` | — | both |
+| `rounded` | `'small' \| 'medium' \| 'large' \| 'full' \| 'none'` | — | both |
+| `fillMode` | `'solid' \| 'flat' \| 'outline'` | — | both |
+| `steps` | `{ hour?, minute?, second? }` | — | datetimepicker |
+
+### Value contract
+
+- Without `timezone`, the model holds a local `Date` after the first user change.
+- With `timezone`, the model holds an ISO 8601 UTC string and the picker
+  displays/edits in that zone.
+- The initial model value is not rewritten; it is only converted for display.
+- `minDateField` / `maxDateField` accept a key or dot path in the root form
+  (for example `order.createdAt` or `items.0.startDate`) and react to value
+  changes of the referenced field.
