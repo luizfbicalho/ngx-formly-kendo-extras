@@ -6,7 +6,7 @@ Additional Formly field types for Kendo UI for Angular.
 
 | Package | Version |
 | --- | --- |
-| `@luizfbicalho/ngx-formly-kendo-extras` | `11.4.1` |
+| `@luizfbicalho/ngx-formly-kendo-extras` | `11.4.2` |
 | `@ngx-formly/core` / `@ngx-formly/kendo` | `^11.4.1` |
 | `@angular/core` | `^22.0.0` |
 | `@progress/kendo-angular-*` | `^27.0.0` |
