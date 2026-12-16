@@ -40,6 +40,12 @@ describe('FormlyFieldDatePicker', () => {
     expect(formControl.value).toEqual(picked);
   });
 
+  it('does not throw when destroyed before the field is set (Formly type probe)', () => {
+    const { component } = createComponent();
+
+    expect(() => component.ngOnDestroy()).not.toThrow();
+  });
+
   it('shows an ISO UTC model as the zone wall clock', () => {
     const { component } = setup({ timezone: 'America/Sao_Paulo' }, '2026-12-14T17:30:00.000Z');
     component.ngOnInit();

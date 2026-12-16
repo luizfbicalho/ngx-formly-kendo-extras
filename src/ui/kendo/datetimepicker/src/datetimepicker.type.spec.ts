@@ -32,6 +32,12 @@ describe('FormlyFieldDateTimePicker', () => {
     expect(createComponent().component.defaultOptions.props.format).toBe('dd/MM/yyyy HH:mm');
   });
 
+  it('does not throw when destroyed before the field is set (Formly type probe)', () => {
+    const { component } = createComponent();
+
+    expect(() => component.ngOnDestroy()).not.toThrow();
+  });
+
   it('writes the full instant with timezone', () => {
     const { component, formControl } = setup({ timezone: 'America/Sao_Paulo' });
     component.ngOnInit();

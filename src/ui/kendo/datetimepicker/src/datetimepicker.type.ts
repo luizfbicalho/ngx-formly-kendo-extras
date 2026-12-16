@@ -152,13 +152,18 @@ export class FormlyFieldDateTimePicker
     if (this.viewValidators.length) {
       this.viewControl.removeValidators(this.viewValidators);
     }
-    if (this.addedMinValidator) {
-      this.formControl.removeValidators(this.minRangeValidator);
+    // O Formly 11 cria e destrói uma instância do tipo para resolver os
+    // metadados (`resolveFieldTypeRef`) antes de setar o `field`; nesse caso
+    // não existe `formControl` e nenhum validador foi adicionado.
+    if (this.formControl) {
+      if (this.addedMinValidator) {
+        this.formControl.removeValidators(this.minRangeValidator);
+      }
+      if (this.addedMaxValidator) {
+        this.formControl.removeValidators(this.maxRangeValidator);
+      }
+      this.formControl.updateValueAndValidity({ emitEvent: false });
     }
-    if (this.addedMaxValidator) {
-      this.formControl.removeValidators(this.maxRangeValidator);
-    }
-    this.formControl.updateValueAndValidity({ emitEvent: false });
   }
 
   onBlur(): void {

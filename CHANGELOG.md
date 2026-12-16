@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### 11.4.3 (2026-12-16)
+
+- `datepicker` e `datetimepicker`: `ngOnDestroy` deixa de lançar `TypeError: Cannot read properties of undefined (reading 'updateValueAndValidity')` quando o Formly cria e destrói uma instância do tipo para resolver metadados (`resolveFieldTypeRef`) antes de atribuir o `field`. A remoção de validadores e o `updateValueAndValidity` agora ficam sob `if (this.formControl)`; testes de regressão cobrem a destruição sem `field`.
+
 ### 11.4.2 (2026-12-14)
 
 ## 11.4.1
